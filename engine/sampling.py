@@ -50,6 +50,28 @@ def lay_text(sheet, size, density, bend, thin=False):
     return np.concatenate(out, axis=1)
 
 
+def lay_rows(sheet, size, density):
+    """Evenly spaced rows, each as long as the sheet is wide there."""
+    nu, nv, _ = sheet.shape
+    spine = np.linalg.norm(np.diff(sheet[nu // 2], axis=0), axis=-1)
+    rise = np.r_[0, np.cumsum(spine)]
+    rows = max(int(rise[-1] * density / (size * LEADING)), 2)
+    heights = (np.arange(rows) + 0.5) / rows * rise[-1]
+    out = []
+    for row, v in enumerate(np.interp(heights, rise, np.arange(nv))):
+        j = min(int(v), nv - 2)
+        line = sheet[:, j] * (1 - v + j) + sheet[:, j + 1] * (v - j)
+        run = np.linalg.norm(np.diff(line, axis=0), axis=1)
+        walk = np.r_[0, np.cumsum(run)]
+        count = max(int(walk[-1] * density / (size * ADVANCE)), 1)
+        at = (np.arange(count) + 0.5) / count * walk[-1]
+        out.append(np.stack([np.interp(at, walk, np.arange(nu)),
+                             np.full(count, v),
+                             np.full(count, size / density),
+                             np.full(count, float(row))]))
+    return np.concatenate(out, axis=1)
+
+
 def lay_single(sheets, first_row, run=48):
     """One character in the middle of each small sheet."""
     n, nu, nv, _ = sheets.shape
@@ -79,9 +101,13 @@ class Typeset:
                 continue
             bend = curvature(P)
             for k in range(n):
-                u, v, scale, row = lay_text(
-                    P[k], part.glyph, part.density, bend[k],
-                    part.thin)
+                if part.even:
+                    u, v, scale, row = lay_rows(
+                        P[k], part.glyph, part.density)
+                else:
+                    u, v, scale, row = lay_text(
+                        P[k], part.glyph, part.density, bend[k],
+                        part.thin)
                 if not len(u):
                     continue
                 chunks.append(np.stack([

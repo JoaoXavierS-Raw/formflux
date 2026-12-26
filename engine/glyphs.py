@@ -14,6 +14,7 @@ SOLID = 95                      # extra layer after printable ASCII
 DENSE = "@#%&$8WM"              # strongest light
 SYMBOLS = "@#$%&*+=<>[]{}"      # allowed besides letters and digits
 SPARSE = "+=<>{}[]"             # deepest shade
+RAMP = ".:=+*#%@"               # shade to light, for Part.ramp
 
 
 def layer(chars):
@@ -59,6 +60,7 @@ uniform float u_gloss[16];
 uniform float u_time, u_cell, u_focal;
 uniform float u_dense[8], u_sparse[8];
 uniform vec2 u_swap;
+uniform float u_ramp[8], u_ramped[16], u_life, u_hollow;
 out vec2 v_uv;
 flat out float v_layer;
 flat out vec4 v_color;
@@ -93,7 +95,7 @@ void main() {
     vec3 L = normalize(u_key);
     float nl = dot(N, L);
     float sh = shadow(i_pos, N * sign(nl));
-    float ao = cavity(uv, z, 0.17 * u_focal / z);
+    float ao = cavity(uv, z, 0.17 * u_hollow * u_focal / z);
     float key = max(nl, 0.0) * sh + u_gain.w * max(-nl, 0.0) * (0.4 + 0.6 * sh);
     float rim = pow(max(1.0 - facing, 0.0), 2.5) * (0.35 + 0.65 * sh);
     float lit = (u_gain.y + u_gain.x * key + u_gain.z * rim) * mix(0.26, 1.0, ao * ao);
@@ -112,8 +114,14 @@ void main() {
         if (lit > 1.02 && seed > u_swap.x) ch = u_dense[pick];
         if (lit < 0.20 && seed > u_swap.y) ch = u_sparse[pick];
     }
+    if (u_ramped[int(i_a.z)] > 0.5) {            // light picks the character
+        // from the slope alone: shadows never make characters flicker
+        float slope = u_gain.y + u_gain.x * max(nl, -0.35 * nl);
+        float step = (slope * i_b.w - 0.22) * 8.4 + (seed - 0.5) * 1.5;
+        ch = u_ramp[int(clamp(step, 0.0, 7.0))];
+    }
     float tick = floor(u_time * 9.0 + seed * 9.0);
-    if (hash(tick * 0.17 + seed * 13.0) > 0.985)
+    if (hash(tick * 0.17 + seed * 13.0) > 1.0 - 0.015 * u_life)
         ch = 1.0 + floor(hash(tick + seed) * 93.0);
 
     int m = int(i_a.z) * 3;
@@ -123,7 +131,7 @@ void main() {
     color = mix(color, vec3(dot(color, vec3(0.33))) * 1.5, 0.22 * smoothstep(0.9, 1.5, lit));
     // rows seen edge-on overlap: share their light
     color *= mix(clamp(facing * 1.5, 0.30, 1.0), 1.0, loose);
-    color *= i_b.w * (1.0 + 1.6 * spark);
+    color *= i_b.w * (1.0 + 1.6 * spark * u_life);
 
     float size = i_a.x * u_cell * mix(0.92, 1.10, smoothstep(0.2, 1.1, lit));
     vec3 world = i_pos + V * 0.012 + (T2 * corner.x + B2 * corner.y) * size;

@@ -2,8 +2,9 @@
 
 Python code that types itself into animated 3D sculptures (1080x1920, 30 FPS, 15 or 20 s).
 Every character you see is a real character of the code that draws it.
+In the bouquet, light picks the character instead, from `.` in the shade to `@` in full light.
 
-![The five sculptures: rose, butterfly, watch, cherry tree, astronaut](preview.jpg)
+![The six sculptures: rose, butterfly, watch, cherry tree, astronaut, bouquet](preview.jpg)
 
 ## Requirements
 
@@ -29,6 +30,7 @@ The commands are the same on every system. On Windows, type them in PowerShell.
     uv run render.py watch
     uv run render.py cherry          # OBJECT_001, 20 s
     uv run render.py astronaut       # OBJECT_005, 20 s
+    uv run render.py bouquet         # OBJECT_006, 15 s
     uv run render.py rose --still 9.5 12    # PNG frames for a quick look
 
 No window opens: the progress is printed, then the video is saved in the `out` folder.
@@ -64,6 +66,11 @@ softly lit cloth behind them, `symbols` keeps more punctuation from the code, an
 many characters turn into `@#%`. For a pixel-art background, `backdrop()` returns a list of
 `(image, x, y)` layers, drawn back to front as squares of `cell` pixels. In `chars`, `█` gives a
 solid square instead of a character. All of these are used in `episodes/astronaut.py`, except `settle`.
+
+For a surface drawn by the light (see `episodes/bouquet.py`): `ramp=1` on a `Part` picks each
+character from `.` in the shade to `@` in full light, `even=True` lays evenly spaced rows, `sparkle = 0`
+stops characters from twinkling, and `hollow` shortens the shade inside folds. The roses are the
+`ROSES` table: colour, place, size, opening and hour.
 
 ## License
 

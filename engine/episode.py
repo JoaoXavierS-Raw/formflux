@@ -21,6 +21,8 @@ class Episode:
     settle = (0.45, 0.80)   # when a new surface starts hiding things
     symbols = SYMBOLS       # kept from the code, with letters and digits
     swap = (0.62, -1.0)     # lower: more characters become @#% or +=<
+    sparkle = 1.0           # sparkle and re-typed characters, 0 = none
+    hollow = 1.0            # reach of the shade inside folds
     drift_from, drift_until, drift_share = 8.0, 14.0, 0.035
 
     def cues(self):

@@ -11,7 +11,7 @@ from engine.renderer import HEIGHT, WIDTH, Studio
 
 EPISODES = {"rose": "Rose", "butterfly": "Butterfly",
             "watch": "Watch", "cherry": "CherryTree",
-            "astronaut": "Astronaut"}
+            "astronaut": "Astronaut", "bouquet": "Bouquet"}
 
 
 def main():

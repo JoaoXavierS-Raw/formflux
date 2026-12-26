@@ -21,6 +21,8 @@ class Part:
     relief: float = 0.0    # lit cloth behind large characters
     single: bool = False   # one character per sheet (petals, stars)
     thin: bool = False     # hair-thin tubes: keep at least two rows
+    even: bool = False     # evenly spaced rows, none ever skipped
+    ramp: float = 0.0      # 1: light picks each character, . to @
     chars: str = ""        # fixed vocabulary instead of code
 
 

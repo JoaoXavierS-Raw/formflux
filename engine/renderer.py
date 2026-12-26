@@ -309,6 +309,9 @@ class Studio:
                   u_px=(1 / self.big[0], 1 / self.big[1]),
                   u_focal=cam.focal * self.ss, u_palette=self.palette(),
                   u_gloss=self.each("gloss"), u_swap=self.episode.swap,
+                  u_ramped=self.each("ramp"), u_life=self.episode.sparkle,
+                  u_hollow=float(self.episode.hollow),
+                  u_ramp=glyphs.layer(glyphs.RAMP),
                   u_dense=glyphs.layer(glyphs.DENSE),
                   u_sparse=glyphs.layer(glyphs.SPARSE))
         if len(letters):
