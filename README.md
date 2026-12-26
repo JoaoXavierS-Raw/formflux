@@ -7,27 +7,30 @@ Every character you see is a real character of the code that draws it.
 
 ## Requirements
 
-A Mac (made and tested on Apple Silicon) and [uv](https://docs.astral.sh/uv/), which installs
-Python 3.12 for you. ffmpeg comes with the dependencies.
+- A computer running macOS, Windows or Linux, with a graphics card and driver that support OpenGL 4.1.
+- [uv](https://docs.astral.sh/uv/), which installs Python 3.12 for you.
+- [Git](https://git-scm.com/downloads), or download the ZIP from the green Code button.
 
-Not tested on Windows or Linux. The font is macOS's Menlo, so there you would at least have to
-change `FONT` in `engine/glyphs.py` to a monospaced font you have. A GPU with OpenGL 4.1 is needed.
+ffmpeg and the font come with the project. Made on a Mac with Apple Silicon.
 
 ## Install
 
+The commands are the same on every system. On Windows, type them in PowerShell.
+
     git clone https://github.com/Sxnjiq/formflux.git
     cd formflux
-    uv venv --python 3.12 .venv
-    uv pip install --python .venv/bin/python -r requirements.txt
+    uv venv --python 3.12
+    uv pip install -r requirements.txt
 
 ## Render
 
-    .venv/bin/python render.py rose            # out/formflux_rose.mp4
-    .venv/bin/python render.py butterfly
-    .venv/bin/python render.py watch
-    .venv/bin/python render.py cherry          # OBJECT_001, 20 s
-    .venv/bin/python render.py rose --still 9.5 12    # PNG frames for a quick look
+    uv run render.py rose            # out/formflux_rose.mp4
+    uv run render.py butterfly
+    uv run render.py watch
+    uv run render.py cherry          # OBJECT_001, 20 s
+    uv run render.py rose --still 9.5 12    # PNG frames for a quick look
 
+No window opens: the progress is printed, then the video is saved in the `out` folder.
 The videos have no sound.
 
 ## Engine (never changes between episodes)
@@ -62,3 +65,4 @@ solid square instead of a character.
 ## License
 
 MIT, see [LICENSE](LICENSE): use it, change it, share it, and keep the copyright notice.
+The font in `fonts/` is DejaVu Sans Mono, under [its own free license](fonts/LICENSE_DEJAVU.txt).

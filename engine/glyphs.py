@@ -1,11 +1,14 @@
 """Glyph rendering: font atlases and GPU-instanced characters."""
+import pathlib
+
 import moderngl
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from . import lighting
 
-FONT = "/System/Library/Fonts/Menlo.ttc"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FONT = ROOT / "fonts" / "DejaVuSansMono-Bold.ttf"
 CELL = 1.3                      # atlas cell / font size
 SOLID = 95                      # extra layer after printable ASCII
 DENSE = "@#%&$8WM"              # strongest light
@@ -22,9 +25,9 @@ def layer(chars):
 class Atlas:
     """Printable ASCII baked in a mip-mapped texture array."""
 
-    def __init__(self, ctx, size, bold=False, mipmaps=True):
+    def __init__(self, ctx, size):
         self.cell = int(round(size * CELL / 2)) * 2
-        font = ImageFont.truetype(FONT, size, index=1 if bold else 0)
+        font = ImageFont.truetype(str(FONT), size)
         ascent, descent = font.getmetrics()
         x = (self.cell - font.getlength("0")) / 2
         y = (self.cell - ascent - descent) / 2
@@ -36,11 +39,10 @@ class Atlas:
         sheets[SOLID] = 255
         self.texture = ctx.texture_array(
             (self.cell, self.cell, 96), 1, sheets.tobytes())
-        if mipmaps:
-            self.texture.build_mipmaps()
-            self.texture.filter = (moderngl.LINEAR_MIPMAP_LINEAR,
-                                   moderngl.LINEAR)
-            self.texture.anisotropy = 8.0
+        self.texture.build_mipmaps()
+        self.texture.filter = (moderngl.LINEAR_MIPMAP_LINEAR,
+                               moderngl.LINEAR)
+        self.texture.anisotropy = 8.0
 
 
 SCULPTURE_VS = """

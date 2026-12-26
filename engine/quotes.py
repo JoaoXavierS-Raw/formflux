@@ -18,7 +18,7 @@ class Quotes:
         for cue in timeline.cues:
             path = inspect.getsourcefile(cue.function)
             if path not in self.files:
-                text = pathlib.Path(path).read_text()
+                text = pathlib.Path(path).read_text("utf-8")
                 self.files[path] = text.split("\n")
             body, first = inspect.getsourcelines(cue.function)
             self.spans.append((self.files[path], first, len(body)))

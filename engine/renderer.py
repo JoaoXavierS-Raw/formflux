@@ -204,7 +204,7 @@ class Studio:
             program = ctx.program(vertex_shader=SCREEN_VS, fragment_shader=fs)
             self.screen[name] = (program, ctx.vertex_array(
                 program, [(quad, "2f", "corner")]))
-        self.atlas = glyphs.Atlas(ctx, 72, bold=True)
+        self.atlas = glyphs.Atlas(ctx, 72)
         self.ink = glyphs.sculpture_glyphs(ctx, self.text.count)
         self.pixels = PixelLayers(ctx, (WIDTH, HEIGHT), self.episode.cell)
 
