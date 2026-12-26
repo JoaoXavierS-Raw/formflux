@@ -10,7 +10,8 @@ from engine.export import Mp4
 from engine.renderer import HEIGHT, WIDTH, Studio
 
 EPISODES = {"rose": "Rose", "butterfly": "Butterfly",
-            "watch": "Watch", "cherry": "CherryTree"}
+            "watch": "Watch", "cherry": "CherryTree",
+            "astronaut": "Astronaut"}
 
 
 def main():

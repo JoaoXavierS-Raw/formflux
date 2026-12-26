@@ -58,6 +58,7 @@ uniform vec3 u_palette[48];
 uniform float u_gloss[16];
 uniform float u_time, u_cell, u_focal;
 uniform float u_dense[8], u_sparse[8];
+uniform vec2 u_swap;
 out vec2 v_uv;
 flat out float v_layer;
 flat out vec4 v_color;
@@ -108,8 +109,8 @@ void main() {
     float ch = i_a.y;
     int pick = int(hash(seed * 3.1) * 8.0);
     if (loose < 0.5) {
-        if (lit > 1.02 && seed > 0.62) ch = u_dense[pick];
-        if (lit < 0.20) ch = u_sparse[pick];
+        if (lit > 1.02 && seed > u_swap.x) ch = u_dense[pick];
+        if (lit < 0.20 && seed > u_swap.y) ch = u_sparse[pick];
     }
     float tick = floor(u_time * 9.0 + seed * 9.0);
     if (hash(tick * 0.17 + seed * 13.0) > 0.985)

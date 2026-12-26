@@ -18,6 +18,7 @@ class Part:
     density: float = 1.0   # >1 packs characters tighter
     lift: float = 1.0      # brightness multiplier
     gloss: float = 0.0     # brushed-metal reflection
+    relief: float = 0.0    # lit cloth behind large characters
     single: bool = False   # one character per sheet (petals, stars)
     thin: bool = False     # hair-thin tubes: keep at least two rows
     chars: str = ""        # fixed vocabulary instead of code

@@ -1,6 +1,7 @@
 """What an episode must provide. The engine does everything else."""
 import numpy as np
 
+from .glyphs import SYMBOLS
 from .lighting import Lights
 
 
@@ -18,6 +19,8 @@ class Episode:
     cell = 5                 # size of one pixel-art pixel
     formed = False          # True: complete from the very first frame
     settle = (0.45, 0.80)   # when a new surface starts hiding things
+    symbols = SYMBOLS       # kept from the code, with letters and digits
+    swap = (0.62, -1.0)     # lower: more characters become @#% or +=<
     drift_from, drift_until, drift_share = 8.0, 14.0, 0.035
 
     def cues(self):

@@ -30,8 +30,9 @@ void main() {
 SHEET_FS = """
 #version 410
 uniform vec3 u_palette[48];
-uniform vec3 u_key, u_eye;
-uniform float u_fill;
+uniform vec3 u_key;
+uniform float u_fill, u_relief[16];
+uniform vec3 u_eye;
 in vec3 v_pos;
 in float v_solid, v_z;
 flat in int v_part;
@@ -41,7 +42,14 @@ void main() {
     if (v_solid < 0.5) discard;
     vec3 n = normalize(cross(dFdx(v_pos), dFdy(v_pos)));
     float l = 0.25 + 0.75 * abs(dot(n, normalize(u_key)));
-    f_tint = vec4(u_palette[v_part * 3] * u_fill * l, 1.0);
+    vec3 tint = u_palette[v_part * 3] * u_fill * l;
+    // lit cloth under the characters, so large ones keep the volume
+    if (dot(n, u_eye - v_pos) < 0.0) n = -n;
+    float lit = max(dot(n, normalize(u_key)), 0.0);
+    float edge = 1.0 - max(dot(n, normalize(u_eye - v_pos)), 0.0);
+    vec3 cloth = mix(u_palette[v_part * 3], u_palette[v_part * 3 + 1], lit);
+    tint += cloth * u_relief[v_part] * (0.10 + lit + 0.5 * edge * edge * edge);
+    f_tint = vec4(tint, 1.0);
     f_depth = v_z;
 }
 """
@@ -146,7 +154,7 @@ class Studio:
             string, x, y = self.quotes.typed_line(max(moment, 0))
             if ep.formed:
                 keep = [i for i, c in enumerate(string)
-                        if c.isalnum() or c in glyphs.SYMBOLS]
+                        if c.isalnum() or c in ep.symbols]
                 string = "".join(string[i] for i in keep) or "#"
                 x = x[keep] if keep else x[:1]
             string = ep.parts[text.part[a]].chars or string
@@ -280,7 +288,8 @@ class Studio:
         self.send(self.sheet, u_vp=self.camera.view_projection(),
                   u_eye=self.camera.eye, u_forward=self.camera.forward,
                   u_key=self.episode.lights.key,
-                  u_palette=self.palette(), u_fill=self.episode.fill)
+                  u_palette=self.palette(), u_fill=self.episode.fill,
+                  u_relief=self.each("relief"))
         self.sheet_vao.render()
 
     def draw_letters(self, letters, t):
@@ -299,7 +308,7 @@ class Studio:
                           lights.through),
                   u_px=(1 / self.big[0], 1 / self.big[1]),
                   u_focal=cam.focal * self.ss, u_palette=self.palette(),
-                  u_gloss=self.gloss(),
+                  u_gloss=self.each("gloss"), u_swap=self.episode.swap,
                   u_dense=glyphs.layer(glyphs.DENSE),
                   u_sparse=glyphs.layer(glyphs.SPARSE))
         if len(letters):
@@ -347,10 +356,11 @@ class Studio:
         flat[:len(rows) * 3] = np.reshape(rows, (-1, 3))
         return flat
 
-    def gloss(self):
+    def each(self, name):
+        """One setting of every part, as the shaders expect it."""
         flat = np.zeros(16, "f4")
         flat[:len(self.episode.parts)] = [
-            p.gloss for p in self.episode.parts]
+            getattr(p, name) for p in self.episode.parts]
         return flat
 
     @staticmethod
