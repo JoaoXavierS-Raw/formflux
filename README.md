@@ -36,6 +36,20 @@ The commands are the same on every system. On Windows, type them in PowerShell.
 No window opens: the progress is printed, then the video is saved in the `out` folder.
 The videos have no sound.
 
+## Phone wallpaper
+
+`episodes/webdev.py` is a scene made for phones: a laptop writes a web page under a big `</>`,
+over a pixel-art circuit board. It repeats exactly every 12 s. Themes: `neon`, `terminal`, `sunset`.
+
+    uv run wallpaper.py neon                                  # looping MP4, 1080x2400
+    uv run wallpaper.py neon --size 1320x2868 --still 9.4     # PNG for an iPhone
+
+To change the text on the screen, edit `CODE` in `episodes/webdev.py`.
+
+`android/` is a live wallpaper app that plays the loops. After a new render, copy each video to
+`android/app/src/main/res/raw/<theme>.mp4`, then run `gradle assembleRelease` in `android/`
+(needs JDK 17 or later and the Android SDK, platform 35).
+
 ## Engine (never changes between episodes)
 
 | File | Role |
