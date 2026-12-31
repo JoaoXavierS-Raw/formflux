@@ -2,3 +2,7 @@
 __pycache__/
 out/
 .DS_Store
+
+android/local.properties
+android/.gradle/
+android/**/build/

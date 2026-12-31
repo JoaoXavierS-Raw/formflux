@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormFlux Dev</string>
+    <string name="description">Código que se escreve sozinho</string>
+    <string name="apply">Usar como wallpaper</string>
+    <string name="unavailable">Este aparelho não aceita wallpapers animados</string>
+    <string name="neon">Neon</string>
+    <string name="terminal">Terminal</string>
+    <string name="sunset">Pôr do sol</string>
+</resources>
